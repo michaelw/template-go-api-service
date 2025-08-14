@@ -1,0 +1,16 @@
+overlay: 1.0.0
+info:
+  title: "OpenAPI Overlay specification for Server endpoints (https://github.com/OAI/Overlay-Specification)"
+  version: 1.0.0
+actions:
+####################################################################################################
+# Structured Overlays, via https://github.com/OAI/Overlay-Specification/blob/main/versions/1.0.0.md#examples
+- target: "$"
+  update:
+    servers:
+      - url: http://{{service_name}}:3000
+        description: Docker container server
+    info:
+      title: "{{ project_name }}"
+      description: "{{ project_description }}"
+      x-overlay-applied: server-overlay

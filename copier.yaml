@@ -1,0 +1,99 @@
+_min_copier_version: 9.8.0
+_exclude:
+    - macros
+
+_skip_if_exists:
+    - api/openapi.yaml
+
+github_org:
+  type: str
+  help: GitHub organization or username
+  validator: >-
+    {% if not (github_org | regex_search('^[a-z][a-z0-9\-]+$')) %}
+    github_org must start with a letter, followed one or more letters,
+    digits or dashes, all lowercase.
+    {% endif %}
+
+# Template configuration questions
+project_slug:
+  type: str
+  help: Project slug
+  default: "{{ _copier_conf.dst_path | basename }}"
+  validator: >-
+    {% if not (project_slug | regex_search('^[a-z][a-z0-9\-]+$')) %}
+    project_name must start with a letter, followed one or more letters,
+    digits or dashes, all lowercase.
+    {% endif %}
+
+project_type:
+  type: str
+  help: Project type
+  default: "template-gin-api"
+  choices:
+    - template-gin-api
+  when: false
+
+_subdirectory: "{{ project_type }}"
+
+project_short_slug:
+  type: str
+  default: "{{ project_slug | regex_replace('-api$', '') }}"
+  when: false
+
+api_resource:
+  type: str
+  help: API resource name in CamelCase
+  default: "{{ project_short_slug.split('-') | map('title') | join('') }}"
+
+project_name:
+  type: str
+  help: Human-readable project name
+  default: "{{ api_resource }} API Service"
+
+go_module:
+  type: str
+  help: Go module path
+  default: "github.com/{{ github_org }}/{{ project_slug }}"
+
+project_description:
+  type: str
+  help: Short description of the service
+  placeholder: Short description of the service
+
+registry:
+  type: str
+  default: "ghcr.io/{{ github_org }}"
+
+dev_registry:
+  type: str
+  default: "{{ registry }}"
+
+# Computed variables
+image_name:
+  type: str
+  default: "{{ project_short_slug }}-api"
+  when: false
+
+image_tag_var:
+  type: str
+  default: "{{ project_short_slug | replace('-','_') | upper }}_IMAGE_TAG"
+  when: false
+
+go_cmd_server:
+  type: str
+  default: "{{ project_short_slug }}-service"
+  when: false
+
+service_name:
+  type: str
+  default: "{{ project_slug }}"
+  when: false
+
+_tasks:
+  - command: git init && git add .
+    when: "{{ _copier_operation == 'copy' }}"
+  - command: pre-commit install
+    when: "{{ _copier_operation == 'copy' }}"
+  - command: >-
+      git commit --quiet -m "Initialize from template: {{ _src_path }}"
+    when: "{{ _copier_operation == 'copy' }}"

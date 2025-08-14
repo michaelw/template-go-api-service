@@ -1,0 +1,17 @@
+services:
+  {{ service_name }}:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      tags:
+        - {{ registry }}/{{ image_name }}:{{ '${' + image_tag_var }}:-latest}
+    image: {{ registry }}/{{ image_name }}:{{ '${' + image_tag_var }}:-latest}
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+    networks:
+      - internal
+
+networks:
+  internal:

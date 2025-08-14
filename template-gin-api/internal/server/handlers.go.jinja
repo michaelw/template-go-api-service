@@ -1,0 +1,18 @@
+package server
+
+import (
+	"github.com/getkin/kin-openapi/openapi3"
+)
+
+type HandlerOption func(*{{api_resource}}Handler)
+
+func NewServerHandler(publicURL string, swagger *openapi3.T, opts ...HandlerOption) *{{api_resource}}Handler {
+	handler := &{{api_resource}}Handler{
+		PublicURL: publicURL,
+		Swagger:   swagger,
+	}
+	for _, opt := range opts {
+		opt(handler)
+	}
+	return handler
+}

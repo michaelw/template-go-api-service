@@ -1,0 +1,20 @@
+services:
+  {{ service_name }}:
+    entrypoint: ["/entrypoint.sh"]
+    command: >
+      /bin/sh -c "nohup air & sleep infinity"
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+      tags: !override
+        - {{ dev_registry }}/{{ image_name }}:dev
+    image: {{ dev_registry }}/{{ image_name }}:dev
+    volumes:
+      - ./:/workspace:cached
+      - go-cache:/go-cache
+    ports:
+      - "2345:2345"
+
+volumes:
+  go-cache:

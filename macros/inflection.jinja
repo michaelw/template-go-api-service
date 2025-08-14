@@ -1,0 +1,69 @@
+{%- set irregulars = {
+  'person': 'people',
+  'man': 'men',
+  'woman': 'women',
+  'child': 'children',
+  'alumnus': 'alumni'
+} -%}
+
+{%- set uncountables = [
+  'equipment', 'information', 'money', 'series' 'species'
+] -%}
+
+{%- macro pluralize(word) -%}
+  {%- set lower = word|lower -%}
+
+  {%- if lower in uncountables -%}
+    {{ word }}
+  {%- elif lower in irregulars -%}
+    {{ irregulars[lower] }}
+  {%- elif word.endswith('quiz') -%}
+    {{ word ~ 'zes' }}
+  {%- elif word.endswith('fe') -%}
+    {{ word[:-2] ~ 'ves' }}
+  {%- elif word.endswith('f') and word[-2] not in 'aeiou' -%}
+    {{ word[:-1] ~ 'ves' }}
+  {%- elif word.endswith('y') and word[-2] not in 'aeiou' -%}
+    {{ word[:-1] ~ 'ies' }}
+  {%- elif word.endswith('x') or word.endswith('ch') or word.endswith('ss') or word.endswith('sh') -%}
+    {{ word ~ 'es' }}
+  {%- elif word.endswith('um') and word[-3] in ['t', 'i'] -%}
+    {{ word[:-2] ~ 'a' }}
+  {%- elif word.endswith('o') and (word[:-1].endswith('potat') or word[:-1].endswith('tomat') or word[:-1].endswith('buffal')) -%}
+    {{ word ~ 'es' }}
+  {%- elif word.endswith('s') -%}
+    {{ word }}
+  {%- else -%}
+    {{ word ~ 's' }}
+  {%- endif -%}
+{%- endmacro %}
+
+{%- macro singularize(word) -%}
+  {%- set lower = word|lower -%}
+
+  {%- if lower in uncountables -%}
+    {{ word }}
+  {%- else %}
+    {%- set inv_irregular = {} -%}
+    {%- for k, v in irregulars.items() -%}
+      {%- set _ = inv_irregular.update({v: k}) -%}
+    {%- endfor -%}
+    {%- if lower in inv_irregular -%}
+      {{ inv_irregular[lower] }}
+    {%- elif word.endswith('ies') and word[-4] not in 'aeiou' -%}
+      {{ word[:-3] ~ 'y' }}
+    {%- elif word.endswith('ves') and word[-4] in ['l', 'r'] -%}
+      {{ word[:-3] ~ 'f' }}
+    {%- elif word.endswith('ves') -%}
+      {{ word[:-3] ~ 'fe' }}
+    {%- elif word.endswith('oes') -%}
+      {{ word[:-2] }}
+    {%- elif word.endswith('xes') or word.endswith('ches') or word.endswith('shes') or word.endswith('sses') -%}
+      {{ word[:-2] }}
+    {%- elif word.endswith('s') and not word.endswith('ss') -%}
+      {{ word[:-1] }}
+    {%- else -%}
+      {{ word }}
+    {%- endif %}
+  {%- endif %}
+{%- endmacro %}

@@ -1,0 +1,18 @@
+package server
+
+import (
+	"github.com/getkin/kin-openapi/openapi3"
+
+	"{{go_module}}/api"
+)
+
+var _ api.StrictServerInterface = (*{{api_resource}}Handler)(nil)
+
+type {{api_resource}}Handler struct {
+	PublicURL string
+	Swagger   *openapi3.T
+	// Add any dependencies or configuration needed for the handler
+
+	// Embed Unimplemented to provide default implementations
+	api.Unimplemented
+}
